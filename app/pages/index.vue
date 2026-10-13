@@ -88,7 +88,7 @@ const onLoginClick = () => {
   text-decoration: none;
   transition: color 0.2s ease;
   position: relative;
-  color: $grey;
+  color: $text-muted;
   
   &::after {
     content: '';

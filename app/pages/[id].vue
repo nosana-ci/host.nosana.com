@@ -2,18 +2,34 @@
   <LayoutTopBar :title="'Host'">
   </LayoutTopBar>
 
-  <div v-if="isOwner" class="tabs benchmark-tabs mt-4">
-    <ul>
-      <li :class="{ 'is-active': activeTab === 'overview' }">
-        <a @click="activeTab = 'overview'">Overview</a>
-      </li>
-      <li :class="{ 'is-active': activeTab === 'benchmarks' }">
-        <a @click="selectBenchmarks">Benchmarks</a>
-      </li>
-    </ul>
+  <HostQuickDetails
+    v-if="nodeAddress && nodeSpecs"
+    :node-address="nodeAddress"
+    :node-specs="nodeSpecs"
+    :metrics="nodeSpecsMetrics"
+    :jobs="jobs"
+    :loading-jobs="loadingJobs"
+    :node-info="nodeInfo"
+    :loading-node-info="loadingNodeInfo"
+    :nos-balance="balance"
+    :sol-balance="solBalance"
+    :loading-balances="loading"
+  />
+  <div v-else-if="nodeAddress" class="box">
+    <p v-if="loadingNodeSpecs">Loading system details...</p>
+    <p v-else>System details are not available for this host.</p>
   </div>
 
-  <div v-show="!isOwner || activeTab === 'overview'">
+  <div class="dep-tabs mt-0 mb-5">
+    <button class="dep-tab" :class="{ 'is-active': activeTab === 'overview' }" @click="activeTab = 'overview'">
+      Overview
+    </button>
+    <button class="dep-tab" :class="{ 'is-active': activeTab === 'benchmarks' }" @click="selectBenchmarks">
+      Benchmarks
+    </button>
+  </div>
+
+  <div v-show="activeTab === 'overview'">
   <!-- Earnings Section - Only show if connected wallet matches node -->
   <div v-if="isOwner" class="columns">
     <div class="column is-4">
@@ -29,13 +45,13 @@
             <p class="has-text-grey is-size-7 mb-0" v-if="displayedPctChangeSoFar != null">
               <ArrowUpIcon
                 v-if="displayedPctChangeSoFar >= 0"
-                class="icon is-small mr-1"
-                style="width: 10px; height: 10px; fill: #48c78e;"
+                class="icon is-small mr-1 trend-up"
+                style="width: 10px; height: 10px;"
               />
               <ArrowDownIcon
                 v-else
-                class="icon is-small mr-1"
-                style="width: 10px; height: 10px; fill: #f14668;"
+                class="icon is-small mr-1 trend-down"
+                style="width: 10px; height: 10px;"
               />
               {{ displayedPctChangeSoFar.toFixed(2) }}% compared to same day last month
             </p>
@@ -54,13 +70,13 @@
             <p class="has-text-grey is-size-7 mb-0" v-if="displayedPctChangeForecast != null">
               <ArrowUpIcon
                 v-if="displayedPctChangeForecast >= 0"
-                class="icon is-small mr-1"
-                style="width: 10px; height: 10px; fill: #48c78e;"
+                class="icon is-small mr-1 trend-up"
+                style="width: 10px; height: 10px;"
               />
               <ArrowDownIcon
                 v-else
-                class="icon is-small mr-1"
-                style="width: 10px; height: 10px; fill: #f14668;"
+                class="icon is-small mr-1 trend-down"
+                style="width: 10px; height: 10px;"
               />
               {{ displayedPctChangeForecast.toFixed(2) }}% vs last month (total)
             </p>
@@ -88,12 +104,12 @@
         <div class="content" style="height: 100%;">
           <div class="field is-grouped is-justify-content-end" style="position: absolute; top: 12px; right: 12px; z-index: 1;">
             <div class="control">
-              <div class="buttons has-addons">
+              <div class="seg-tabs" role="group" aria-label="Period">
                 <button
                   v-for="period in ['daily', '3', '3000']"
                   :key="period"
-                  class="button is-small"
-                  :class="{ 'is-primary': selectedPeriod === period }"
+                  type="button"
+                  :class="{ 'is-active': selectedPeriod === period }"
                   @click="() => {
                     selectedPeriod = period as 'daily' | '3' | '3000';
                     refreshEarningsHistoryData();
@@ -146,41 +162,7 @@
     </template>
   </div>
 
-  <!-- <h3 class="title is-4 mt-5 mb-4">Info</h3> -->
-  <div class="box">
-    <HostQuickDetails
-      v-if="nodeAddress && nodeSpecs"
-      :node-address="nodeAddress"
-      :node-specs="nodeSpecs"
-      :metrics="nodeSpecsMetrics"
-      :jobs="jobs"
-      :loading-jobs="loadingJobs"
-      :node-info="nodeInfo"
-      :loading-node-info="loadingNodeInfo"
-      :nos-balance="balance"
-      :nos-staked="nosStaked"
-      :sol-balance="solBalance"
-      :loading-balances="loading"
-    />
-    <div v-else-if="nodeAddress && loadingNodeSpecs" class="column is-full">
-      <p>Loading system details...</p>
-    </div>
-    <div v-else-if="nodeAddress" class="column is-full">
-      <p>System details are not available for this host.</p>
-    </div>
-  </div>
-  
-  <!-- Host Metrics Overview -->
-  <div v-if="nodeAddress && nodeSpecs && benchmarkMarketIdReady">
-    <HostMetricsChart
-      title="Host Metrics Overview"
-      :node-id="nodeAddress"
-      :market-address="benchmarkMarketId"
-      default-metric="tokensPerSecond"
-    />
-  </div>
-  
-  <div class="box mt-5" v-if="nodeAddress">
+  <div class="box" v-if="nodeAddress">
     <DeploymentList
       :per-page="jobLimit"
       :total-jobs="totalRunJobs"
@@ -194,15 +176,26 @@
   </div>
   </div>
 
-  <RecentBenchmarks
-    v-if="isOwner && benchmarksOpened"
-    v-show="activeTab === 'benchmarks'"
-    :node-address="nodeAddress"
-    :is-owner="isOwner"
-    :connected="connected"
-    :public-key="publicKey"
-    :wallet="wallet"
-  />
+  <div v-if="benchmarksOpened" v-show="activeTab === 'benchmarks'">
+    <HostMetricsChart
+      v-if="nodeAddress && nodeSpecs && benchmarkMarketIdReady"
+      title="Host Metrics Overview"
+      :node-id="nodeAddress"
+      :market-address="benchmarkMarketId"
+      default-metric="tokensPerSecond"
+    />
+    <div v-else-if="!isOwner && !loadingNodeSpecs && !nodeSpecs" class="box">
+      No benchmark data available for this host.
+    </div>
+    <RecentBenchmarks
+      v-if="isOwner"
+      :node-address="nodeAddress"
+      :is-owner="isOwner"
+      :connected="connected"
+      :public-key="publicKey"
+      :wallet="wallet"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -243,7 +236,7 @@ const route = useRoute();
 // Get node address from route params
 const nodeAddress = computed(() => route.params.id as string);
 
-// --- Node detail tabs (Overview | Benchmarks). Benchmarks is owner-only. ---
+// --- Node detail tabs (Overview | Benchmarks). Recent benchmark runs are owner-only. ---
 const activeTab = ref<'overview' | 'benchmarks'>('overview');
 const benchmarksOpened = ref(false); // flips true on first Benchmarks open so the view mounts once and caches
 const selectBenchmarks = () => {
@@ -271,7 +264,6 @@ const isOwner = computed(() => {
 
 // Get balances
 const balance = ref<any | null>(null);
-const nosStaked = ref<any | null>(null);
 const solBalance = ref<number | null>(null);
 const loading = ref(false);
 
@@ -293,13 +285,6 @@ const checkBalances = async () => {
         );
       } catch (error) {
         solBalance.value = null;
-      }
-      try {
-        nosStaked.value = await nosana.value.stake.get(
-          activeAddress.value
-        );
-      } catch (error) {
-        nosStaked.value = null;
       }
     }
   } catch (error) {
@@ -1046,23 +1031,19 @@ onMounted(() => {
   document.head.appendChild(style);
 });
 </script>
-<style scoped>
-.benchmark-tabs {
-  margin-bottom: 0;
+<style lang="scss" scoped>
+.trend-up {
+  fill: $success;
 }
-.benchmark-tabs li.is-active a {
-  border-bottom-color: #10e80c;
-  color: inherit;
-}
-html.dark-mode .benchmark-tabs a {
-  color: #ffffff;
+.trend-down {
+  fill: $danger;
 }
 
 .heading {
   text-transform: uppercase;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #7a7a7a;
+  color: $text-muted;
   margin-bottom: 0.5rem;
 }
 
@@ -1081,25 +1062,6 @@ html.dark-mode .benchmark-tabs a {
 
 .box[style*="height: 400px"] { 
   padding: 1.5rem; 
-}
-
-.buttons.has-addons .button {
-  border-radius: 4px; 
-}
-.buttons.has-addons .button:not(:last-child) {
-  border-right: none;
-  margin-right: -1px;
-}
-.buttons.has-addons .button:first-child {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-.buttons.has-addons .button:last-child {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-.buttons.has-addons .button.is-primary {
-  z-index: 1; 
 }
 
 /* Quick Details specific styling */

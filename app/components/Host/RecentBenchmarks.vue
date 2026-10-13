@@ -62,12 +62,13 @@ const runs = computed<BenchmarkRun[]>(
 );
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .runs-heading {
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  font-size: 0.62rem;
-  color: #999;
+  letter-spacing: 0.04em;
+  font-size: 0.68rem;
+  color: $text-muted;
   margin: 4px 0 10px;
 }
 </style>

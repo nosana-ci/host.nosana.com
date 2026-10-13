@@ -424,7 +424,7 @@ defineExpose({
 .vertical-divider {
   width: 1px;
   height: 2rem;
-  background-color: $grey;
+  background-color: $border-strong;
   flex-shrink: 0;
 }
 
@@ -437,7 +437,7 @@ defineExpose({
   border-radius: 8px;
   font-size: 0.95rem;
   font-weight: 500;
-  color: $grey;
+  color: $text-muted;
   transition: all 0.2s ease;
   text-decoration: none;
   display: flex;
@@ -450,12 +450,12 @@ defineExpose({
   
   &:hover {
     color: $text;
-    background: $grey-lightest;
+    background: $surface-hover;
   }
   
   &.is-active {
-    color: $primary;
-    background: rgba($primary, 0.08);
+    color: $text;
+    background: $menu-item-hover-background-color;
   }
   
   svg {
@@ -472,7 +472,7 @@ defineExpose({
   border-radius: 8px;
   font-size: 0.95rem;
   font-weight: 500;
-  color: $grey;
+  color: $text-muted;
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
@@ -481,7 +481,7 @@ defineExpose({
 
 .login-button:hover {
   color: $text;
-  background: $grey-lightest;
+  background: $surface-hover;
 }
 
 .dark-mode .login-button {
@@ -532,6 +532,7 @@ defineExpose({
   border-radius: 8px;
   transition: background-color 0.2s ease;
   background: $box-background-color;
+  border: 1px solid $border-soft;
 }
 
 
@@ -590,7 +591,7 @@ defineExpose({
 
 .dropdown-arrow {
   transition: transform 0.2s ease;
-  color: $grey;
+  color: $text-muted;
 }
 
 .dropdown-arrow.is-flipped {
@@ -605,7 +606,7 @@ defineExpose({
   background: $box-background-color;
   border-radius: 8px;
   box-shadow: 0 10px 25px rgba($black, 0.1);
-  border: 1px solid $border;
+  border: 1px solid $border-soft;
   padding: 0;
   width: 100%;
 }
@@ -627,7 +628,7 @@ defineExpose({
 }
 
 .dropdown-item-simple:hover {
-  background-color: $grey-lightest;
+  background-color: $surface-hover;
 }
 
 .dropdown-item-simple.logout-item {
@@ -641,7 +642,7 @@ defineExpose({
 
 .dropdown-icon {
   flex-shrink: 0;
-  color: $grey;
+  color: $text-muted;
   width: 16px;
   height: 16px;
 }
@@ -660,6 +661,7 @@ defineExpose({
 /* Dark mode styles */
 .dark-mode .profile-button {
   background: $box-background-color-dark;
+  border-color: rgba($white, 0.1);
 }
 
 .dark-mode .profile-name {
@@ -672,7 +674,7 @@ defineExpose({
 
 .dark-mode .dropdown-menu-simple {
   background: $box-background-color-dark;
-  border: none;
+  border: 1px solid rgba($white, 0.1);
   box-shadow: 0 10px 25px rgba($black, 0.3);
 }
 
@@ -779,7 +781,7 @@ img[alt="Twitter icon"] {
     
     &.is-active {
       color: $white;
-      background: rgba($primary, 0.15);
+      background: $grey-darker;
     }
   }
   
@@ -800,7 +802,7 @@ img[alt="Twitter icon"] {
     
     &.is-active {
       color: $white;
-      background: rgba($primary, 0.15);
+      background: $grey-darker;
     }
   }
   
@@ -854,7 +856,7 @@ img[alt="Twitter icon"] {
   border-radius: 50%;
   background: $box-background-color;
   cursor: pointer;
-  border: 1px solid $border;
+  border: 1px solid $border-soft;
 
   span {
     font-weight: 600;
