@@ -35,74 +35,60 @@ export const States = {
   STOPPED: 3
 } as const
 
+export type StatusTone = 'live' | 'warn' | 'ok' | 'danger' | 'neutral'
+
+const TONES: Record<string, StatusTone> = {
+  // Up and serving right now.
+  RUNNING: 'live',
+  ACTIVE: 'live',
+  ONLINE: 'live',
+
+  QUEUED: 'warn',
+  DRAFT: 'warn',
+  STARTING: 'warn',
+  PENDING: 'warn',
+  WAITING: 'warn',
+  INIT: 'warn',
+  RESTARTING: 'warn',
+  BENCHMARKING: 'warn',
+  'HEALTH CHECK': 'warn',
+  LOADING: 'warn',
+
+  // Finished cleanly.
+  COMPLETED: 'ok',
+  SUCCESS: 'ok',
+  FINISHED: 'ok',
+
+  FAILED: 'danger',
+  ERROR: 'danger',
+  YAML_ERROR: 'danger',
+  INSUFFICIENT_FUNDS: 'danger',
+
+  // Deliberately not running.
+  STOPPED: 'neutral',
+  STOPPING: 'neutral',
+  ARCHIVED: 'neutral',
+  INACTIVE: 'neutral',
+  OFFLINE: 'neutral'
+}
+
+export function getStatusTone(status: string | number): StatusTone {
+  return TONES[normalizeStatus(status)] ?? 'neutral'
+}
+
+const TONE_CLASSES: Record<StatusTone, string> = {
+  live: 'is-success',
+  ok: 'is-success',
+  warn: 'is-warning',
+  danger: 'is-danger',
+  neutral: 'is-dark'
+}
+
 /**
  * Get consistent status CSS class for any status (string or number)
  */
 export function getStatusClass(status: string | number): string {
-  // Handle numeric states (job states 0-3)
-  if (typeof status === 'number') {
-    switch (status) {
-      case 0: return 'is-warning'  // QUEUED - Orange
-      case 1: return 'is-info'     // RUNNING - Blue  
-      case 2: return 'is-success'  // COMPLETED - Green
-      case 3: return 'is-dark'     // STOPPED - Gray
-      default: return 'is-light'   // UNKNOWN
-    }
-  }
-
-  // Handle string statuses
-  const statusUpper = status?.toString().toUpperCase()
-  switch (statusUpper) {
-    // Success states - Green
-    case 'SUCCESS':
-    case 'COMPLETED':
-      return 'is-success'
-    
-    // Running states - Blue
-    case 'RUNNING':
-    case 'PENDING':
-    case 'STARTING':
-      return 'is-info'
-    
-    // Queued/Draft states - Orange  
-    case 'QUEUED':
-    case 'DRAFT':
-      return 'is-warning'
-    
-    // Stopping states - Black
-    case 'STOPPING':
-      return 'is-dark'
-    
-    // Error/Failed states - Red
-    case 'FAILED':
-    case 'YAML_ERROR':
-    case 'ERROR':
-    case 'INSUFFICIENT_FUNDS':
-      return 'is-danger'
-    
-    // Stopped/Archived states - Gray/Black
-    case 'STOPPED':
-    case 'ARCHIVED':
-      return 'is-dark'
-    
-    // Revision states
-    case 'ACTIVE':
-      return 'is-info'     // Blue for active (like running)
-    case 'INACTIVE':
-      return 'is-dark'     // Black for inactive
-    
-    // Endpoint states
-    case 'ONLINE':
-      return 'is-success'  // Green for online
-    case 'OFFLINE':
-      return 'is-dark'     // Gray for offline
-    case 'UNKNOWN':
-    case 'LOADING':
-      return 'is-warning'  // Orange for unknown/loading
-    
-    default:
-      return 'is-light'
-  }
+  return TONE_CLASSES[getStatusTone(status)]
 }
 
 /**
@@ -158,24 +144,14 @@ export function isActiveStatus(status: string | number): boolean {
  * Check if a status represents a completed state
  */
 export function isCompletedStatus(status: string | number): boolean {
-  const normalized = normalizeStatus(status)
-  return [
-    StatusStrings.COMPLETED,
-    StatusStrings.SUCCESS
-  ].includes(normalized as any)
+  return getStatusTone(status) === 'ok'
 }
 
 /**
  * Check if a status represents an error state
  */
 export function isErrorStatus(status: string | number): boolean {
-  const normalized = normalizeStatus(status)
-  return [
-    StatusStrings.FAILED,
-    StatusStrings.YAML_ERROR,
-    StatusStrings.ERROR,
-    StatusStrings.INSUFFICIENT_FUNDS
-  ].includes(normalized as any)
+  return getStatusTone(status) === 'danger'
 }
 
 /**
@@ -184,6 +160,7 @@ export function isErrorStatus(status: string | number): boolean {
 export function useStatus() {
   return {
     getStatusClass,
+    getStatusTone,
     getStatusText,
     normalizeStatus,
     isActiveStatus,

@@ -109,7 +109,9 @@ function toggle() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@use "sass:color";
+
 .run {
   margin-bottom: 8px;
 }
@@ -117,80 +119,85 @@ function toggle() {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid #e2e2e2;
-  border-radius: 6px;
+  padding: 10px 14px;
+  border: 1px solid $border-soft;
+  border-radius: 10px;
   font-size: 0.82rem;
-  background: #fff;
+  background: $white;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .run-row.clickable {
   cursor: pointer;
+
+  &:hover {
+    background: $surface-hover;
+    border-color: $border-strong;
+  }
 }
 .run-row.open {
-  border-radius: 6px 6px 0 0;
+  border-radius: 10px 10px 0 0;
 }
 .run-pill {
-  font-size: 0.66rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 3px 9px;
+  font-family: $title-family;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 10px;
   border-radius: 999px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 .run-pill.sub {
-  background: #3273dc;
-  color: #fff;
+  background: rgba($success, 0.14);
+  color: color.adjust($success, $lightness: -16%);
 }
 .run-pill.pend {
-  background: #ffb020;
-  color: #3a2700;
+  background: rgba($warning, 0.18);
+  color: color.adjust($warning, $lightness: -24%);
 }
 .run-pill.other {
-  background: #b5b5b5;
-  color: #fff;
+  background: rgba($status-neutral, 0.16);
+  color: $text-muted;
 }
 .run-time {
   font-weight: 600;
 }
 .run-badge {
   font-size: 0.68rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  border: 1px solid $border-soft;
+  border-radius: 6px;
   padding: 1px 7px;
-  color: #666;
+  color: $grey-dark;
 }
 .run-badge.ok {
-  border-color: #bfe6bf;
-  background: #f1fbf1;
-  color: #1f8b1d;
+  border-color: rgba($success, 0.35);
+  background: rgba($success, 0.08);
+  color: $secondary-text;
 }
 .run-badge.bad {
-  border-color: #f3c0cb;
-  background: #fdf1f4;
-  color: #f14668;
+  border-color: rgba($danger, 0.35);
+  background: rgba($danger, 0.06);
+  color: $danger;
 }
 .run-sp {
   flex: 1;
 }
-.run-chev {
-  color: #aaa;
-}
+.run-chev,
 .run-muted {
-  color: #8a8a8a;
+  color: $text-muted;
 }
 .run-det {
-  border: 1px solid #e2e2e2;
+  border: 1px solid $border-soft;
   border-top: none;
-  border-radius: 0 0 6px 6px;
-  background: #fafafa;
+  border-radius: 0 0 10px 10px;
+  background: $surface-sunken;
   padding: 12px 14px;
   font-size: 0.78rem;
 }
 .det-head {
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  font-size: 0.62rem;
-  color: #999;
+  letter-spacing: 0.04em;
+  font-size: 0.66rem;
+  color: $text-muted;
   margin: 10px 0 4px;
 }
 .det-head:first-child {
@@ -203,51 +210,61 @@ function toggle() {
   max-width: 560px;
 }
 .det-kv .ok {
-  color: #1f8b1d;
+  color: $secondary-text;
 }
 .det-kv .bad {
-  color: #f14668;
+  color: $danger;
 }
 .superseded {
-  color: #bbb;
+  color: $grey-light;
   text-decoration: line-through;
 }
 .raw-toggle {
   font-size: 0.68rem;
-  color: #3273dc;
+  color: $secondary-text;
   cursor: pointer;
 }
 .run-raw {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 0.7rem;
-  background: #0d1117;
+  background: $code-surface;
   color: #8ae234;
-  border-radius: 4px;
+  border: 1px solid $code-surface-border;
+  border-radius: 10px;
   padding: 10px;
   overflow: auto;
   margin-top: 6px;
   max-height: 320px;
 }
-html.dark-mode .run-row {
-  background: #1f1f1f;
-  border-color: #444;
-}
-html.dark-mode .run-det {
-  background: #181818;
-  border-color: #444;
-}
-html.dark-mode .run-badge {
-  color: #cfcfcf;
-  border-color: #555;
-}
-html.dark-mode .run-badge.ok {
-  background: rgba(31, 139, 29, 0.18);
-  border-color: #2f6b2e;
-  color: #7fe07d;
-}
-html.dark-mode .run-badge.bad {
-  background: rgba(241, 70, 104, 0.18);
-  border-color: #7a3343;
-  color: #ff8fa3;
+
+html.dark-mode {
+  .run-row {
+    background: $black-ter;
+    border-color: rgba($white, 0.1);
+  }
+  .run-row.clickable:hover {
+    background: rgba($white, 0.04);
+    border-color: rgba($white, 0.18);
+  }
+  .run-det {
+    background: rgba($white, 0.03);
+    border-color: rgba($white, 0.1);
+  }
+  .run-badge {
+    color: $grey-lighter;
+    border-color: rgba($white, 0.14);
+  }
+  .run-pill.sub,
+  .run-badge.ok,
+  .det-kv .ok,
+  .raw-toggle {
+    color: $success;
+  }
+  .run-pill.pend {
+    color: $warning;
+  }
+  .superseded {
+    color: $grey;
+  }
 }
 </style>

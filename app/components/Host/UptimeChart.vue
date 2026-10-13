@@ -7,12 +7,12 @@
     <div class="content" style="height: 100%;">
       <div class="field is-grouped is-justify-content-end" style="position: absolute; top: 12px; right: 12px; z-index: 1;">
         <div class="control">
-          <div class="buttons has-addons">
+          <div class="seg-tabs" role="group" aria-label="Period">
             <button
               v-for="period in ['30d', '90d', 'all']"
               :key="period"
-              class="button is-small"
-              :class="{ 'is-primary': selectedPeriod === period }"
+              type="button"
+              :class="{ 'is-active': selectedPeriod === period }"
               @click="() => {
                 selectedPeriod = period as '30d' | '90d' | 'all';
                 refreshUptimeData();
@@ -266,6 +266,10 @@ const chartData = computed(() => {
 
 // Chart options
 const chartOptions = computed(() => {
+  const { $colorMode } = useNuxtApp();
+  const isDark = $colorMode?.value === 'dark';
+  const textColor = isDark ? '#ffffff' : '#000000';
+
   return {
     responsive: true,
     maintainAspectRatio: false,
@@ -329,7 +333,7 @@ const chartOptions = computed(() => {
             weight: 'normal' as const,
             lineHeight: 1.2
           },
-          color: '#000000',
+          color: textColor,
           padding: 8,
           maxTicksLimit: 10
         },
@@ -342,7 +346,7 @@ const chartOptions = computed(() => {
         min: 0,
         max: 100,
         grid: {
-          color: '#e5e5e5',
+          color: isDark ? '#444444' : '#e5e5e5',
           drawBorder: false,
           lineWidth: 0.5,
           tickLength: 4,
@@ -365,7 +369,7 @@ const chartOptions = computed(() => {
             weight: 'normal' as const,
             lineHeight: 1.2
           },
-          color: '#000000',
+          color: textColor,
           maxTicksLimit: 5,
           padding: 10
         }
@@ -391,24 +395,3 @@ watch([() => props.nodeAddress, selectedPeriod], ([newNodeAddress, newPeriod]) =
   }
 }, { immediate: true });
 </script>
-
-<style scoped>
-.buttons.has-addons .button {
-  border-radius: 4px; 
-}
-.buttons.has-addons .button:not(:last-child) {
-  border-right: none;
-  margin-right: -1px;
-}
-.buttons.has-addons .button:first-child {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-.buttons.has-addons .button:last-child {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-.buttons.has-addons .button.is-primary {
-  z-index: 1; 
-}
-</style> 

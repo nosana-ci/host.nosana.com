@@ -278,7 +278,7 @@ watch(() => props.loadingJobs, (isLoading, wasLoading) => {
   transition: background-color 0.2s ease;
   
   &:hover {
-    background-color: rgba(0, 0, 0, 0.02);
+    background-color: $surface-hover;
   }
 }
 
@@ -305,17 +305,16 @@ watch(() => props.loadingJobs, (isLoading, wasLoading) => {
 
 .max-duration {
   font-size: 0.85em;
-  color: $grey;
+  color: $text-muted;
   white-space: nowrap;
 }
 
 // Ensure status icons have proper colors even in small mode
 :deep(.status-icon-wrap.status-tag) {
   &.is-success, &.is-success svg { color: $success !important; }
-  &.is-info, &.is-info svg { color: $info !important; }
   &.is-warning, &.is-warning svg { color: $warning !important; }
   &.is-danger, &.is-danger svg { color: $danger !important; }
-  &.is-dark, &.is-dark svg { color: $dark !important; }
+  &.is-dark, &.is-dark svg { color: $status-neutral !important; }
 }
 
 .dark-mode {
