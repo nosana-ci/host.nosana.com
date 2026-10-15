@@ -1,55 +1,72 @@
 <template>
-  <div>
-    <div class="columns is-multiline is-variable is-0 no-padding">
-      <div v-for="f in allFields" :key="f.key" class="column is-one-fifth is-full-mobile no-padding quick-detail-column" style="min-width:220px;">
-        <div class="quick-detail-item">
-          <span class="quick-detail-label">{{ f.label }}</span>
-          <span class="quick-detail-value">
-            <template v-if="f.key === 'account' && f.value">
-              <a :href="`https://solscan.io/account/${nodeAddress}`" target="_blank" class="address is-family-monospace">
-                {{ nodeAddress }}
-              </a>
-            </template>
-            <template v-else-if="f.key === 'status'">
-              <div v-if="statusType === 'RUNNING'" style="width: fit-content" class="is-flex">
-                <JobStatus :status="'RUNNING'" />
-              </div>
-              <div v-else-if="statusType === 'QUEUED'" style="width: fit-content" class="is-flex">
-                <JobStatus :status="'QUEUED'" />
-              </div>
-              <div v-else-if="statusType === 'OFFLINE'" style="width: fit-content" class="is-flex">
-                <JobStatus :status="'OFFLINE'" />
-              </div>
-              <span v-else>{{ f.value ?? '-' }}</span>
-            </template>
-            <template v-else-if="f.key === 'runningJob' && f.value">
-              <a :href="`https://explore.nosana.com/jobs/${f.value}`" target="_blank" rel="noopener noreferrer" class="address is-family-monospace">
-                {{ f.value }}
-              </a>
-            </template>
-            <template v-else-if="f.key === 'hostMarket' && f.value">
-              <a :href="`https://explore.nosana.com/markets/${f.value}`" target="_blank" rel="noopener noreferrer" class="address" :class="{ 'is-family-monospace': !testgridMarkets?.find((tgm: any) => tgm.address === f.value) }">
-                <span v-if="testgridMarkets?.find((tgm: any) => tgm.address === f.value)">
-                  {{ testgridMarkets.find((tgm: any) => tgm.address === f.value).name }}
-                </span>
-                <span v-else>{{ f.value }}</span>
-              </a>
-            </template>
-            <template v-else>
-              {{ f.value ?? '-' }}
-            </template>
-          </span>
-        </div>
+  <div class="mb-5">
+    <header class="mb-5">
+      <div class="is-flex is-align-items-center is-flex-wrap-wrap is-gap-1">
+        <h1 class="host-name title mb-0" :title="nodeAddress">{{ shortAddress(nodeAddress) }}</h1>
+        <button type="button" class="icon-btn" :class="{ 'is-copied': copied }" title="Copy address" @click="copyAddress">
+          <svg v-if="copied" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+        </button>
+        <a :href="`https://solscan.io/account/${nodeAddress}`" target="_blank" rel="noopener noreferrer" class="icon-btn" title="View on Solscan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          </svg>
+        </a>
+        <StatusPill v-if="showStatusPill" class="ml-2" :status="statusText" />
+        <span v-else class="muted ml-2">{{ statusText }}</span>
+      </div>
+
+      <p class="meta-line muted is-flex is-align-items-center is-flex-wrap-wrap is-gap-1 mt-2">
+        <span>Host API {{ hostApiStatus === '...' ? '...' : hostApiStatus.toLowerCase() }}</span>
+        <span>·</span>
+        <span v-if="runningJobAddress">
+          Running job
+          <a :href="`https://explore.nosana.com/jobs/${runningJobAddress}`" target="_blank" rel="noopener noreferrer" class="is-family-monospace">
+            {{ shortAddress(runningJobAddress) }}
+          </a>
+        </span>
+        <span v-else>{{ loadingJobs ? '...' : 'No running job' }}</span>
+      </p>
+    </header>
+
+    <div class="ov-card stat-band py-5 mb-5">
+      <div class="stat is-flex is-flex-direction-column px-5">
+        <span class="k muted mb-2">GPU</span>
+        <span class="v sm has-text-weight-semibold" :title="gpu.displayValue">{{ gpu.displayValue }}</span>
+        <span class="s muted pt-2">
+          <a v-if="marketAddress" :href="`https://explore.nosana.com/markets/${marketAddress}`" target="_blank" rel="noopener noreferrer" :class="{ 'is-family-monospace': !marketName }">
+            {{ marketName || shortAddress(marketAddress) }}
+          </a>
+          <template v-else>No GPU pool</template>
+        </span>
+      </div>
+      <div v-for="b in balances" :key="b.label" class="stat is-flex is-flex-direction-column px-5">
+        <span class="k muted mb-2">{{ b.label }}</span>
+        <span class="v has-text-weight-semibold is-flex is-align-items-baseline">
+          {{ loadingBalances ? '...' : (b.value ?? '-') }}
+          <span v-if="!loadingBalances && b.value !== null" class="u muted has-text-weight-normal ml-1">{{ b.unit }}</span>
+        </span>
       </div>
     </div>
-    <hr class="my-4" />
-    <AdaptiveMetricsGrid :sources="gridSources" :fields="metricFields" />
+
+    <h2 class="title is-5 mb-3">System</h2>
+    <div class="ov-card spec-list">
+      <div v-for="f in specs" :key="f.key" class="spec is-flex is-flex-direction-column px-5 py-4">
+        <span class="k muted">{{ f.label }}</span>
+        <span class="v has-text-weight-medium">{{ f.displayValue }}</span>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import JobStatus from "~/components/Job/Status.vue"
-import AdaptiveMetricsGrid from "~/components/UI/AdaptiveMetricsGrid.vue"
+import StatusPill from "~/components/UI/StatusPill.vue"
+import { resolveMetricField } from "~/components/UI/AdaptiveMetricsGrid.vue"
 import type { MetricField } from "~/components/UI/AdaptiveMetricsGrid.vue"
 import { useMarkets } from "~/composables/useMarkets"
 import { useAPI } from "~/composables/useAPI"
@@ -63,14 +80,31 @@ const props = defineProps<{
   nodeInfo: any | null
   loadingNodeInfo: boolean
   nosBalance: any | null
-  nosStaked: any | null
   solBalance: number | null
   loadingBalances: boolean
 }>()
 
-const formatNos = (val: any) => val && typeof val.uiAmount === 'number' ? `${val.uiAmount.toFixed(4)} NOS` : null
-const formatStaked = (val: any) => val && val.amount && !parseInt(val.timeUnstake) ? `${(val.amount / 1e6).toFixed(4)} NOS` : null
-const formatSol = (lamports: number | null) => typeof lamports === 'number' ? `${(lamports / 1e9).toFixed(4)} SOL` : null
+const shortAddress = (a: string) => a && a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-6)}` : a
+
+const copied = ref(false)
+const copyAddress = async () => {
+  await navigator.clipboard.writeText(props.nodeAddress)
+  copied.value = true
+  setTimeout(() => (copied.value = false), 1500)
+}
+
+const balances = computed(() => [
+  {
+    label: 'NOS Balance',
+    unit: 'NOS',
+    value: typeof props.nosBalance?.uiAmount === 'number' ? props.nosBalance.uiAmount.toFixed(4) : null,
+  },
+  {
+    label: 'SOL Balance',
+    unit: 'SOL',
+    value: typeof props.solBalance === 'number' ? (props.solBalance / 1e9).toFixed(4) : null,
+  },
+])
 
 const runningJobAddress = computed(() => {
   const list = props.jobs?.jobs || []
@@ -87,6 +121,11 @@ if (!markets.value) {
 
 // Fetch markets data for market names
 const { data: testgridMarkets } = useAPI('/api/markets', { default: () => [] })
+
+const marketAddress = computed<string | null>(() => props.nodeSpecs?.marketAddress || null)
+const marketName = computed<string | null>(
+  () => testgridMarkets.value?.find((tgm: any) => tgm.address === marketAddress.value)?.name ?? null
+)
 
 const queueInfo = computed(() => {
   let position = -1
@@ -127,35 +166,22 @@ const NODE_STATE_TEXT: Record<string, string> = {
   OTHER: 'Online',
 }
 
-const statusType = computed(() => {
-  if (props.loadingNodeInfo || props.loadingJobs) return null
-  if (!isNode.value) return null
-  // Prefer the node's own live self-report when reachable — it reflects what
-  // the node is actually doing even when on-chain job/queue data is stale.
-  if (nodeReachable.value) {
-    if (nodeState.value === 'RUNNING_JOB') return 'RUNNING'
-    if (nodeState.value === 'QUEUED' || nodeState.value === 'JOINING_MARKET') return 'QUEUED'
-    // Reachable but transient/idle (restarting, benchmarking, …) → rendered as
-    // text via statusText, no badge.
-    return null
-  }
-  // Node API unreachable — fall back to on-chain signals, else offline. A
-  // detected running job takes precedence over stale queue membership.
-  if (runningJobAddress.value) return 'RUNNING'
-  if (queueInfo.value) return 'QUEUED'
-  return 'OFFLINE'
-})
-
 const statusText = computed(() => {
   if (props.loadingNodeInfo || props.loadingJobs) return '...'
   if (!isNode.value) return 'Not a node'
+  // Prefer the node's own live self-report when reachable — it reflects what
+  // the node is actually doing even when on-chain job/queue data is stale.
   if (nodeReachable.value) {
     return (nodeState.value && NODE_STATE_TEXT[nodeState.value]) || 'Online'
   }
+  // Node API unreachable — fall back to on-chain signals, else offline. A
+  // detected running job takes precedence over stale queue membership.
   if (runningJobAddress.value) return 'Running'
   if (queueInfo.value) return 'Queued'
   return 'Offline'
 })
+
+const showStatusPill = computed(() => statusText.value !== '...' && statusText.value !== 'Not a node')
 
 const metricFields: MetricField[] = [
   {
@@ -164,44 +190,15 @@ const metricFields: MetricField[] = [
     paths: ['metrics.gpu.devices.0.name', 'nodeSpecs.gpus.0.gpu'],
   },
   {
-    key: 'cliVersion',
-    label: 'CLI Version',
-    paths: ['metrics.node_version', 'nodeSpecs.nodeVersion'],
-    formatter: 'version',
+    key: 'cpu',
+    label: 'CPU',
+    paths: ['metrics.cpu.cpu_model', 'metrics.cpu_model', 'nodeSpecs.cpu'],
   },
   {
     key: 'nvidiaDriver',
     label: 'NVIDIA Driver',
     paths: ['metrics.gpu.nvml_driver_version', 'metrics.nvml_version', 'nodeSpecs.nvmlVersion'],
     formatter: 'version',
-  },
-  {
-    key: 'cudaVersion',
-    label: 'CUDA Version',
-    paths: ['metrics.gpu.runtime_version', 'metrics.cuda_runtime_version', 'nodeSpecs.cudaVersion'],
-    formatter: 'version',
-  },
-  {
-    key: 'country',
-    label: 'Country',
-    paths: ['metrics.network.country', 'metrics.country', 'nodeSpecs.country'],
-    formatter: 'country',
-  },
-  {
-    key: 'systemEnv',
-    label: 'System Environment',
-    paths: ['metrics.system_environment', 'nodeSpecs.systemEnvironment'],
-  },
-  {
-    key: 'cpu',
-    label: 'CPU',
-    paths: ['metrics.cpu.cpu_model', 'metrics.cpu_model', 'nodeSpecs.cpu'],
-  },
-  {
-    key: 'diskSpace',
-    label: 'Disk Space',
-    paths: ['metrics.disk_gb', 'nodeSpecs.diskSpace'],
-    formatter: 'gb',
   },
   {
     key: 'ram',
@@ -213,6 +210,35 @@ const metricFields: MetricField[] = [
     formatter: 'mb',
   },
   {
+    key: 'cudaVersion',
+    label: 'CUDA Version',
+    paths: ['metrics.gpu.runtime_version', 'metrics.cuda_runtime_version', 'nodeSpecs.cudaVersion'],
+    formatter: 'version',
+  },
+  {
+    key: 'diskSpace',
+    label: 'Disk Space',
+    paths: ['metrics.disk_gb', 'nodeSpecs.diskSpace'],
+    formatter: 'gb',
+  },
+  {
+    key: 'cliVersion',
+    label: 'CLI Version',
+    paths: ['metrics.node_version', 'nodeSpecs.nodeVersion'],
+    formatter: 'version',
+  },
+  {
+    key: 'systemEnv',
+    label: 'System Environment',
+    paths: ['metrics.system_environment', 'nodeSpecs.systemEnvironment'],
+  },
+  {
+    key: 'country',
+    label: 'Country',
+    paths: ['metrics.network.country', 'metrics.country', 'nodeSpecs.country'],
+    formatter: 'country',
+  },
+  {
     key: 'download',
     label: 'Download Speed',
     paths: ['metrics.network.download_mbps', 'metrics.download_mbps', 'nodeSpecs.avgDownload10'],
@@ -220,31 +246,193 @@ const metricFields: MetricField[] = [
   },
 ]
 
-const gridSources = computed(() => ({
-  metrics: props.metrics,
-  nodeSpecs: props.nodeSpecs,
-}))
-
-const allFields = computed(() => [
-  { key: 'account',       label: 'Account',        value: props.nodeAddress },
-  { key: 'status',        label: 'Status',         value: statusText.value },
-  { key: 'nosBalance',    label: 'NOS Balance',    value: props.loadingBalances ? '...' : formatNos(props.nosBalance) },
-  { key: 'nosStaked',     label: 'NOS Staked',     value: props.loadingBalances ? '...' : formatStaked(props.nosStaked) },
-  { key: 'solBalance',    label: 'SOL Balance',    value: props.loadingBalances ? '...' : formatSol(props.solBalance) },
-  { key: 'runningJob',    label: 'Running job',    value: runningJobAddress.value },
-  { key: 'hostMarket',    label: 'GPU pool',       value: props.nodeSpecs?.marketAddress || null },
-  { key: 'hostApiStatus', label: 'Host API Status', value: hostApiStatus.value },
-])
+const resolvedFields = computed(() =>
+  metricFields.map((f) => resolveMetricField(f, { metrics: props.metrics, nodeSpecs: props.nodeSpecs }))
+)
+const gpu = computed(() => resolvedFields.value[0]!)
+const specs = computed(() => resolvedFields.value.slice(1))
 </script>
 
-<style scoped>
-.quick-detail-item{padding:0.2rem 0.5rem;border-radius:4px;display:flex;flex-direction:column;height:100%}
-.quick-detail-label{font-size:.7rem;font-weight:600;color:#7a7a7a;text-transform:uppercase;margin-bottom:.1rem}
-.quick-detail-value{font-size:.85rem;font-weight:500;color:#363636;word-break:break-word}
-.quick-detail-column{margin-bottom:0!important}
-.no-padding{padding:0!important}
-html.dark-mode .quick-detail-item .quick-detail-label{color:#b0b0b0}
-html.dark-mode .quick-detail-item .quick-detail-value{color:#ffffff}
+<style lang="scss" scoped>
+@use "~/assets/styles/mixins" as *;
+
+.muted {
+  color: $text-muted;
+}
+
+.ov-card {
+  @include soft-panel;
+  color: $text;
+
+  html.dark-mode & {
+    color: $white;
+  }
+}
+
+/* Header */
+.host-name {
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: $radius;
+  border: 0;
+  background: transparent;
+  color: $text-muted;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    background: $surface-hover;
+    color: $text;
+  }
+
+  &.is-copied {
+    color: $secondary;
+  }
+
+  html.dark-mode &:hover {
+    background: rgba($white, 0.08);
+    color: $white;
+  }
+}
+
+.meta-line {
+  font-size: 0.82rem;
+}
+
+/* Stat band */
+.stat-band {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(2, 1fr);
+}
+
+.stat {
+  position: relative;
+  min-width: 0;
+
+  & + &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1px;
+    bottom: 1px;
+    width: 1px;
+    background: $grey-lighter;
+
+    html.dark-mode & {
+      background: rgba($white, 0.08);
+    }
+  }
+
+  .k {
+    font-size: 12px;
+  }
+
+  .v {
+    font-family: $title-family;
+    font-size: 23px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .u {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  .v.sm {
+    font-size: $size-4;
+    letter-spacing: -0.01em;
+  }
+
+  .sm,
+  .s {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .s {
+    margin-top: auto;
+    font-size: 12px;
+  }
+}
+
+/* System specs: dividers drawn per column count */
+@mixin spec-dividers($cols) {
+  .spec {
+    border-top: 0;
+    border-left: 0;
+  }
+  .spec:nth-child(n + #{$cols + 1}) {
+    border-top: 1px solid $border-soft;
+  }
+  .spec:not(:nth-child(#{$cols}n + 1)) {
+    border-left: 1px solid $border-soft;
+  }
+}
+
+.spec-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  @include spec-dividers(3);
+
+  html.dark-mode & .spec {
+    border-color: rgba($white, 0.08);
+  }
+}
+
+.spec {
+  gap: 3px;
+  min-width: 0;
+
+  .k {
+    font-size: 12px;
+  }
+
+  .v {
+    font-size: 0.9rem;
+    word-break: break-word;
+  }
+}
+
+@include touch {
+  .stat-band {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 24px;
+  }
+
+  .stat + .stat::before {
+    display: none;
+  }
+
+  .spec-list {
+    grid-template-columns: repeat(2, 1fr);
+    @include spec-dividers(2);
+  }
+}
+
+@media screen and (max-width: $tablet - 1px) {
+  .stat-band {
+    grid-template-columns: 1fr;
+  }
+
+  .spec-list {
+    grid-template-columns: 1fr;
+    @include spec-dividers(1);
+  }
+}
 </style>
-
-

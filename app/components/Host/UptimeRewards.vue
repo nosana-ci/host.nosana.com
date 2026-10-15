@@ -183,13 +183,19 @@ const claimRewards = async () => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .heading {
   text-transform: uppercase;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #7a7a7a;
+  color: $text-muted;
   margin-bottom: 0.5rem;
+}
+
+/* Nested inside the uptime panel: hairline only, no second lift. */
+.box,
+html.dark-mode .box {
+  box-shadow: none;
 }
 
 .uptime-steps {
@@ -203,8 +209,8 @@ const claimRewards = async () => {
 }
 
 .step-number {
-  background: linear-gradient(135deg, #3273dc 0%, #2366d1 100%);
-  color: white;
+  background: $secondary;
+  color: #05230a;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -217,8 +223,12 @@ const claimRewards = async () => {
 }
 
 .step-text {
-  color: #4a4a4a;
+  color: $grey-dark;
   font-size: 0.9rem;
   line-height: 1.4;
+}
+
+html.dark-mode .step-text {
+  color: $grey-light;
 }
 </style>

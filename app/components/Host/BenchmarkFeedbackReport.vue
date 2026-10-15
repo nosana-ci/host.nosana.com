@@ -59,18 +59,20 @@ function ruleClass(m: FeedbackMetric): string {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@use "sass:color";
+
 .fb-report {
-  border: 1px solid #e2e2e2;
-  border-left: 4px solid #10e80c;
-  border-radius: 6px;
+  border: 1px solid $border-soft;
+  border-left: 4px solid $success;
+  border-radius: 10px;
   padding: 12px 14px;
-  background: rgba(16, 232, 12, 0.06);
+  background: rgba($success, 0.06);
   margin-bottom: 16px;
 }
 .fb-report.is-fail {
-  border-left-color: #f14668;
-  background: rgba(241, 70, 104, 0.06);
+  border-left-color: $danger;
+  background: rgba($danger, 0.06);
 }
 .fb-top {
   display: flex;
@@ -80,32 +82,32 @@ function ruleClass(m: FeedbackMetric): string {
   font-size: 0.9rem;
 }
 .fb-pill {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 3px 9px;
+  font-family: $title-family;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
   border-radius: 999px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 .fb-pill.pass {
-  background: #10e80c;
-  color: #04210a;
+  background: rgba($success, 0.14);
+  color: color.adjust($success, $lightness: -16%);
 }
 .fb-pill.fail {
-  background: #f14668;
-  color: #fff;
+  background: rgba($danger, 0.12);
+  color: $danger;
 }
 .fb-market {
-  color: #7a7a7a;
+  color: $text-muted;
 }
 .fb-counts {
   font-size: 0.8rem;
-  color: #555;
+  color: $grey-dark;
 }
 .fb-toggle {
   margin-left: auto;
   font-size: 0.78rem;
-  color: #3273dc;
+  color: $secondary-text;
   cursor: pointer;
 }
 .fb-rules {
@@ -114,7 +116,7 @@ function ruleClass(m: FeedbackMetric): string {
   gap: 6px;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px dashed rgba(0, 0, 0, 0.12);
+  border-top: 1px dashed $border-soft;
   font-size: 0.82rem;
 }
 .fb-rule {
@@ -127,48 +129,60 @@ function ruleClass(m: FeedbackMetric): string {
   font-weight: 700;
 }
 .fb-icon.ok {
-  color: #1f8b1d;
+  color: $secondary-text;
 }
 .fb-icon.bad {
-  color: #f14668;
+  color: $danger;
 }
 .fb-icon.muted {
-  color: #8a8a8a;
+  color: $status-neutral;
 }
 .fb-key {
   font-weight: 600;
 }
 .fb-measured {
-  color: #555;
+  color: $grey-dark;
 }
 .fb-desc {
-  color: #7a7a7a;
+  color: $text-muted;
   font-size: 0.76rem;
 }
 .fb-optional {
   font-size: 0.66rem;
   text-transform: uppercase;
-  color: #8a8a8a;
-  border: 1px solid #ddd;
+  color: $text-muted;
+  border: 1px solid $border-soft;
   border-radius: 4px;
   padding: 0 5px;
 }
 .fb-fail-msg {
-  color: #f14668;
+  color: $danger;
   font-size: 0.76rem;
 }
-html.dark-mode .fb-report {
-  border-color: #444;
-}
-html.dark-mode .fb-report strong {
-  color: #ffffff;
-}
-html.dark-mode .fb-counts,
-html.dark-mode .fb-measured {
-  color: #cfcfcf;
-}
-html.dark-mode .fb-market,
-html.dark-mode .fb-desc {
-  color: #b0b0b0;
+
+html.dark-mode {
+  .fb-report,
+  .fb-rules,
+  .fb-optional {
+    border-color: rgba($white, 0.1);
+  }
+  .fb-report {
+    border-left-color: $success;
+  }
+  .fb-report.is-fail {
+    border-left-color: $danger;
+  }
+  .fb-report strong {
+    color: $white;
+  }
+  .fb-pill.pass,
+  .fb-icon.ok,
+  .fb-toggle {
+    color: $success;
+  }
+  .fb-counts,
+  .fb-measured {
+    color: $grey-lighter;
+  }
 }
 </style>

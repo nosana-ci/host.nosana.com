@@ -163,7 +163,7 @@ watch(connected, (isConnected) => {
   font-family: 'Outfit', sans-serif;
   text-align: center;
   position: relative;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  box-shadow: $panel-shadow;
 }
 
 .login-header {
@@ -183,7 +183,7 @@ watch(connected, (isConnected) => {
 
 .login-subtitle {
   font-size: 1rem;
-  color: $grey;
+  color: $text-muted;
   margin-bottom: 2rem;
   line-height: 1.5;
 }
@@ -191,9 +191,9 @@ watch(connected, (isConnected) => {
 .login-button {
   width: 100%;
   padding: 0.875rem 1.5rem;
-  border: 1px solid $grey-light;
-  border-radius: 8px;
-  background: $white-bis;
+  border: 1px solid $border-soft;
+  border-radius: 10px;
+  background: $white;
   color: $black;
   font-size: 1rem;
   font-weight: 500;
@@ -207,8 +207,8 @@ watch(connected, (isConnected) => {
   position: relative;
 
   &:hover:not(:disabled) {
-    background: $white-ter;
-    border-color: $grey;
+    background: $surface-hover;
+    border-color: $border-strong;
   }
 
   &:disabled {
@@ -219,11 +219,11 @@ watch(connected, (isConnected) => {
 
 .google-button {
   background: $white;
-  border-color: $grey-light;
+  border-color: $border-soft;
   
   &:hover:not(:disabled) {
-    background: $white-bis;
-    border-color: $grey;
+    background: $surface-hover;
+    border-color: $border-strong;
   }
 }
 
@@ -243,7 +243,7 @@ watch(connected, (isConnected) => {
   text-align: center;
   
   span {
-    color: $grey;
+    color: $text-muted;
     font-size: 0.875rem;
   }
 }
@@ -294,7 +294,7 @@ watch(connected, (isConnected) => {
   padding: 0.5rem;
   border-radius: 8px;
   transition: background-color 0.2s;
-  color: $grey;
+  color: $text-muted;
 }
 
 .modal-close-button:hover {
@@ -324,7 +324,7 @@ watch(connected, (isConnected) => {
   max-width: 400px;
   width: 90%;
   margin: 0 auto;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  box-shadow: $panel-shadow;
 }
 
 .wallet-modal-title {
@@ -346,9 +346,9 @@ watch(connected, (isConnected) => {
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  border: 1px solid $grey-light;
-  border-radius: 8px;
-  background: $white-bis;
+  border: 1px solid $border-soft;
+  border-radius: 10px;
+  background: $white;
   color: $black;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -356,7 +356,7 @@ watch(connected, (isConnected) => {
 
 .wallet-item:hover {
   border-color: $secondary;
-  background: $white-ter;
+  background: $surface-hover;
 }
 
 .wallet-icon {
