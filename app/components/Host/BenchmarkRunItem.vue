@@ -4,7 +4,7 @@
       <span class="run-pill" :class="pillClass">{{ statusLabel }}</span>
       <span class="run-time" :title="absoluteTime(run.createdAt)">{{ relativeTime(run.createdAt) }}</span>
 
-      <span v-if="spoof" class="run-badge" :class="{ ok: spoof.ok, bad: !spoof.ok }">{{ spoof.label }}</span>
+      <span v-if="check" class="run-badge" :class="{ ok: check.ok, bad: !check.ok }">{{ check.label }}</span>
       <span v-if="validMetricCount" class="run-badge">{{ validMetricCount }} metrics</span>
       <span v-if="run.operations?.length" class="run-badge">
         {{ run.operations.length }} op{{ run.operations.length === 1 ? "" : "s" }}
@@ -30,12 +30,12 @@
         </div>
       </template>
 
-      <template v-if="run.antiSpoofs.length">
-        <div class="det-head">Anti-spoof</div>
+      <template v-if="run.deviceChecks.length">
+        <div class="det-head">GPU check</div>
         <div class="det-kv">
-          <template v-for="(a, i) in run.antiSpoofs" :key="a.gpuUUID + i">
-            <span>{{ a.gpuType }} · {{ shortUUID(a.gpuUUID) }}</span>
-            <span :class="a.verified ? 'ok' : 'bad'">{{ spoofText(a) }}</span>
+          <template v-for="(c, i) in run.deviceChecks" :key="c.gpuUUID + i">
+            <span>{{ c.gpuType }} · {{ shortUUID(c.gpuUUID) }}</span>
+            <span :class="c.verified ? 'ok' : 'bad'">{{ checkText(c) }}</span>
           </template>
         </div>
       </template>
@@ -58,10 +58,10 @@ import {
   absoluteTime,
   formatMetricValue,
   shortUUID,
-  antiSpoofSummary,
-  spoofLatencySeconds,
+  deviceCheckSummary,
+  checkDurationSeconds,
   type BenchmarkRun,
-  type AntiSpoof,
+  type DeviceCheck,
 } from "~/composables/useRecentBenchmarks";
 
 const props = defineProps<{ run: BenchmarkRun }>();
@@ -72,12 +72,12 @@ const showRaw = ref(false);
 const hasDetail = computed(
   () =>
     props.run.metrics.length > 0 ||
-    props.run.antiSpoofs.length > 0 ||
+    props.run.deviceChecks.length > 0 ||
     props.run.rawResults != null
 );
 
 const validMetricCount = computed(() => props.run.metrics.filter((m) => m.isValid).length);
-const spoof = computed(() => antiSpoofSummary(props.run.antiSpoofs));
+const check = computed(() => deviceCheckSummary(props.run.deviceChecks));
 
 const statusLabel = computed(() => {
   const s = props.run.status || "";
@@ -98,10 +98,10 @@ const rawJson = computed(() => {
   }
 });
 
-function spoofText(a: AntiSpoof): string {
-  const base = a.verified ? "✓ verified" : "✗ not verified";
-  const lat = spoofLatencySeconds(a.seedAt, a.predictedAt);
-  return lat === null ? base : `${base} · seed→pred ${lat.toFixed(1)}s`;
+function checkText(c: DeviceCheck): string {
+  const base = c.verified ? "✓ verified" : "✗ not verified";
+  const seconds = checkDurationSeconds(c.issuedAt, c.answeredAt);
+  return seconds === null ? base : `${base} · ${seconds.toFixed(1)}s`;
 }
 
 function toggle() {

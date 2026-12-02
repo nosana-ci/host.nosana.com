@@ -28,12 +28,12 @@ export interface BenchmarkRunMetric {
   createdAt: string;
 }
 
-export interface AntiSpoof {
+export interface DeviceCheck {
   gpuType: string;
   gpuUUID: string;
   verified: boolean;
-  seedAt: string;
-  predictedAt: string | null;
+  issuedAt: string;
+  answeredAt: string | null;
 }
 
 export interface BenchmarkRunOperation {
@@ -48,7 +48,7 @@ export interface BenchmarkRun {
   rawResults: Record<string, unknown> | null;
   operations: BenchmarkRunOperation[];
   metrics: BenchmarkRunMetric[];
-  antiSpoofs: AntiSpoof[];
+  deviceChecks: DeviceCheck[];
 }
 
 export interface RecentBenchmarksResponse {
@@ -115,29 +115,29 @@ export function shortUUID(uuid: string): string {
   return uuid.length <= 16 ? uuid : `${uuid.slice(0, 10)}…${uuid.slice(-4)}`;
 }
 
-/** seed→prediction latency in seconds, or null when not yet predicted. */
-export function spoofLatencySeconds(
-  seedAt: string,
-  predictedAt: string | null
+/** Seconds from issue to answer, or null while unanswered. */
+export function checkDurationSeconds(
+  issuedAt: string,
+  answeredAt: string | null
 ): number | null {
-  if (!predictedAt) return null;
-  const s = new Date(seedAt).getTime();
-  const p = new Date(predictedAt).getTime();
+  if (!answeredAt) return null;
+  const s = new Date(issuedAt).getTime();
+  const p = new Date(answeredAt).getTime();
   if (Number.isNaN(s) || Number.isNaN(p)) return null;
   return Math.max(0, (p - s) / 1000);
 }
 
-/** Compact anti-spoof summary for the collapsed run row. */
-export function antiSpoofSummary(
-  antiSpoofs: AntiSpoof[]
+/** Compact device-check summary for the collapsed run row. */
+export function deviceCheckSummary(
+  checks: DeviceCheck[]
 ): { label: string; ok: boolean } | null {
-  if (!antiSpoofs?.length) return null;
-  const allVerified = antiSpoofs.every((a) => a.verified);
+  if (!checks?.length) return null;
+  const allVerified = checks.every((c) => c.verified);
   const mark = allVerified ? "✓" : "✗";
-  if (antiSpoofs.length === 1) {
-    return { label: `${antiSpoofs[0].gpuType || "GPU"} ${mark}`, ok: allVerified };
+  if (checks.length === 1) {
+    return { label: `${checks[0].gpuType || "GPU"} ${mark}`, ok: allVerified };
   }
-  return { label: `${antiSpoofs.length} GPUs ${mark}`, ok: allVerified };
+  return { label: `${checks.length} GPUs ${mark}`, ok: allVerified };
 }
 
 // ---------------------------------------------------------------------------
