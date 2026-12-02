@@ -48,7 +48,8 @@ export interface BenchmarkRun {
   rawResults: Record<string, unknown> | null;
   operations: BenchmarkRunOperation[];
   metrics: BenchmarkRunMetric[];
-  deviceChecks: DeviceCheck[];
+  // Missing from a host-manager that predates it.
+  deviceChecks?: DeviceCheck[];
 }
 
 export interface RecentBenchmarksResponse {
@@ -129,7 +130,7 @@ export function checkDurationSeconds(
 
 /** Compact device-check summary for the collapsed run row. */
 export function deviceCheckSummary(
-  checks: DeviceCheck[]
+  checks: DeviceCheck[] | undefined
 ): { label: string; ok: boolean } | null {
   if (!checks?.length) return null;
   const allVerified = checks.every((c) => c.verified);

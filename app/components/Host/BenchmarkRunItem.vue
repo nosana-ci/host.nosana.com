@@ -30,7 +30,7 @@
         </div>
       </template>
 
-      <template v-if="run.deviceChecks.length">
+      <template v-if="run.deviceChecks?.length">
         <div class="det-head">GPU check</div>
         <div class="det-kv">
           <template v-for="(c, i) in run.deviceChecks" :key="c.gpuUUID + i">
@@ -72,7 +72,7 @@ const showRaw = ref(false);
 const hasDetail = computed(
   () =>
     props.run.metrics.length > 0 ||
-    props.run.deviceChecks.length > 0 ||
+    (props.run.deviceChecks?.length ?? 0) > 0 ||
     props.run.rawResults != null
 );
 
